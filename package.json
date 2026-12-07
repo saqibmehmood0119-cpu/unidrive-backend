@@ -1,0 +1,23 @@
+{
+  "name": "unidrive-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UniDrive — verified campus ride-sharing REST API for FAST-NUCES (zero runtime dependencies)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "db:migrate": "node --disable-warning=ExperimentalWarning src/db/migrations.js",
+    "db:seed": "node --disable-warning=ExperimentalWarning src/db/seed.js",
+    "db:reset": "node --disable-warning=ExperimentalWarning src/db/migrations.js --reset",
+    "setup": "npm run db:reset && npm run db:seed",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.js\"",
+    "check": "node --disable-warning=ExperimentalWarning --check src/server.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

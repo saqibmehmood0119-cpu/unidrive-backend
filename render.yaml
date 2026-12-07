@@ -1,0 +1,39 @@
+# Render blueprint — one-click deployment of UniDrive.
+#
+# Usage:
+#   1. Push this folder to a GitHub repository.
+#   2. On https://render.com → New → Blueprint → pick the repo.
+#   3. Render reads this file and creates the service.
+#
+# Notes:
+#  - Free plan services sleep after ~15 min of inactivity; the first visit
+#    afterwards takes ~50 seconds to wake.
+#  - Free plan storage is ephemeral: the SQLite file is recreated on every
+#    deploy or restart. SEED_ON_START keeps the demo data populated.
+#  - For a database that survives restarts, upgrade the instance and attach a
+#    disk mounted at /opt/render/project/src/data (see README → Deployment).
+services:
+  - type: web
+    name: unidrive
+    runtime: node
+    plan: free
+    buildCommand: npm install --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SEED_ON_START
+        value: "true"
+      # Demo convenience: lets friends sign up without an SMTP server.
+      # Set to false once you configure MAIL_TRANSPORT=smtp.
+      - key: EXPOSE_VERIFICATION_CODE
+        value: "true"
+      - key: DATABASE_PATH
+        value: ./data/unidrive.db

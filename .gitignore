@@ -1,0 +1,16 @@
+# Dependencies (none required, but just in case)
+node_modules/
+
+# Environment secrets
+.env
+
+# Runtime data (SQLite database, WAL files, mail outbox)
+data/
+
+# Logs & OS noise
+*.log
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+coverage/
