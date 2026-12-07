@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniDrive — Campus Ride-Sharing (FAST-NUCES)</title>
+  <style>
+    :root {
+      --primary: #1F5FAE;
+      --primary-dark: #16437D;
+      --accent: #0E7490;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --ink: #111827;
+      --slate: #374151;
+      --border: #CBD5E1;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body {
+      background: #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: var(--ink);
+    }
+
+    .screen-badge-bar {
+      margin-bottom: 10px;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    /* Mobile Shell (360 x 800 exact Figma dimensions) */
+    .phone {
+      width: 360px;
+      height: 800px;
+      background: var(--bg);
+      border-radius: 24px;
+      border: 2px solid var(--border);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app-bar {
+      background: var(--card);
+      padding: 16px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+    }
+    .app-bar h1 { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .back-btn {
+      background: none; border: none; font-size: 16px; font-weight: 700;
+      color: var(--ink); cursor: pointer; margin-right: 10px;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+    }
+
+    /* Common UI Elements */
+    .card {
+      background: var(--card);
+      border: 1.2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: 0.15s ease;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(31, 95, 174, 0.08); }
+
+    .badge-verified {
+      display: inline-block;
+      background: #E0F2FE;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-seats {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-amber {
+      display: inline-block;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-red {
+      display: inline-block;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .input-field {
+      width: 100%;
+      height: 44px;
+      border: 1.2px solid #94A3B8;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 14px;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .input-field:focus { outline: none; border-color: var(--primary); border-width: 2px; }
+    select.input-field { appearance: auto; }
+    textarea.input-field { height: auto; min-height: 84px; padding: 10px 12px; resize: vertical; }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      height: 46px;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1.2px solid #94A3B8;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-danger-outline {
+      width: 100%;
+      height: 46px;
+      background: #FFFFFF;
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    /* Anchors styled as buttons keep the exact same look. */
+    a.btn-primary, a.btn-secondary, a.btn-danger-outline {
+      display: flex; align-items: center; justify-content: center; text-decoration: none;
+    }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #94A3B8;
+      background: #FFFFFF;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+    /* Key-value rows */
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 14px;
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-label { color: var(--slate); }
+    .kv-val { font-weight: 600; color: var(--ink); }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+      display: flex;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .seg-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate);
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    .seg-tab.active { background: var(--primary); color: #FFFFFF; font-weight: 700; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 64px;
+      background: var(--card);
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--slate);
+      cursor: pointer;
+      padding: 8px 6px;
+      border-top: 3px solid transparent;
+      height: 100%;
+    }
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+      border-top-color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 76px;
+      left: 16px;
+      right: 16px;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 40;
+    }
+    .toast.show { display: flex; }
+    .toast.error { background: #7F1D1D; }
+
+    .hidden { display: none !important; }
+    .error-text { color: var(--red); font-size: 12px; font-weight: 600; margin-top: 4px; }
+
+    /* --- Additions for real data states (visual language unchanged) --- */
+    .link-btn {
+      background: none; border: none; color: var(--primary);
+      font-size: 13px; font-weight: 700; cursor: pointer; padding: 0;
+    }
+    .muted { color: var(--slate); font-size: 12px; }
+    .empty { text-align: center; padding: 36px 10px; color: var(--slate); font-size: 13px; }
+    .loading { text-align: center; padding: 26px 10px; color: var(--slate); font-size: 13px; }
+    .info-banner {
+      background: #EFF6FF; color: #1E3A8A; padding: 10px 12px;
+      border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 14px;
+    }
+    .sheet {
+      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: flex; align-items: flex-end; z-index: 35;
+    }
+    .sheet-card {
+      background: #FFFFFF; width: 100%; border-radius: 16px 16px 0 0;
+      padding: 16px; max-height: 92%; overflow-y: auto;
+    }
+    .sheet-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .btn-row { display: flex; gap: 10px; }
+    .btn-row > * { margin-top: 0 !important; }
+  </style>
+</head>
+<body>
+
+  <div class="screen-badge-bar" id="screenIndicator">Active Screen: S-02 Home (Find a Ride)</div>
+
+  <div class="phone">
+    <!-- ==================== S-01 AUTH (login / signup / verify) ==================== -->
+    <div id="screen-s01" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Welcome to UniDrive</h1></div>
+      <div class="content">
+        <div class="info-banner">Students-Only Campus App</div>
+        <h2 style="font-size:18px; margin-bottom:6px;">Use your university email to book or post rides.</h2>
+        <p style="font-size:13px; color:var(--slate); margin-bottom:18px;">Only verified .edu.pk student accounts can join.</p>
+
+        <div class="seg-tabs" id="authTabs">
+          <button class="seg-tab active" id="authTab-login" onclick="setAuthTab('login')">Log in</button>
+          <button class="seg-tab" id="authTab-signup" onclick="setAuthTab('signup')">Sign up</button>
+        </div>
+
+        <!-- Login -->
+        <div id="authLoginForm">
+          <div class="input-group">
+            <label>University email</label>
+            <input type="email" id="loginEmail" class="input-field" placeholder="name@cfd.nu.edu.pk" autocomplete="username" />
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" class="input-field" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+          </div>
+          <div id="loginError" class="error-text hidden"></div>
+          <button class="btn-primary" id="loginBtn" onclick="doLogin()">Log in</button>
+          <button class="link-btn" style="margin-top:12px;" onclick="showForgot()">Forgot password?</button>
+        </div>
+
+        <!-- Signup -->
+        <div id="authSignupForm" class="hidden">
+          <div class="input-group">
+            <label>Full name</label>
+            <input type="text" id="signupName" class="input-field" placeholder="e.g. Touseeq Ahmad" autocomplete="name" />
+          </div>
+          <div class="input-group">
+            <label>University email</label>
+            <input type="email" id="signupEmail" class="input-field" placeholder="name@cfd.nu.edu.pk" autocomplete="email" />
+          </div>
+          <div class="input-group">
+            <label>Department <span class="muted">(optional)</span></label>
+            <input type="text" id="signupDepartment" class="input-field" placeholder="e.g. BSCS" />
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="signupPassword" class="input-field" placeholder="At least 8 characters" autocomplete="new-password" />
+            <div class="muted" style="margin-top:4px;">Use at least 8 characters with a letter and a number.</div>
+          </div>
+          <div id="signupError" class="error-text hidden"></div>
+          <button class="btn-primary" id="signupBtn" onclick="doSignup()">Create account</button>
+        </div>
+
+        <!-- Verify email -->
+        <div id="authVerifyForm" class="hidden">
+          <p id="verifyIntro" style="font-size:13px; color:var(--slate); margin-bottom:14px;">
+            Verify <b id="verifyEmailLabel"></b> with the 6-digit code below.
+          </p>
+          <div class="input-group">
+            <label>Verification code</label>
+            <input type="text" id="verifyCode" class="input-field" inputmode="numeric" maxlength="6"
+                   style="letter-spacing:8px; text-align:center; font-size:20px; font-weight:700;" placeholder="000000" />
+          </div>
+          <div id="verifyDevHint" class="hidden" style="margin-bottom:10px; font-size:13px; line-height:1.5; color:#92400E; background:#FEF3C7; border:1px solid #FDE68A; border-radius:8px; padding:10px 12px;"></div>
+          <div id="verifyError" class="error-text hidden"></div>
+          <button class="btn-primary" id="verifyBtn" onclick="doVerify()">Verify</button>
+          <button class="btn-secondary" onclick="doResend()">Resend code</button>
+          <button class="link-btn" style="margin-top:12px;" onclick="setAuthTab('login')">Back to log in</button>
+        </div>
+
+        <!-- Forgot password -->
+        <div id="authForgotForm" class="hidden">
+          <p style="font-size:13px; color:var(--slate); margin-bottom:14px;">
+            Enter your university email and we'll issue a reset code.
+          </p>
+          <div class="input-group">
+            <label>University email</label>
+            <input type="email" id="forgotEmail" class="input-field" placeholder="name@cfd.nu.edu.pk" />
+          </div>
+          <div id="forgotError" class="error-text hidden"></div>
+          <button class="btn-primary" onclick="requestReset()">Send reset code</button>
+
+          <div id="resetStep" class="hidden" style="margin-top:16px;">
+            <p id="resetIntro" style="font-size:13px; color:var(--slate); margin-bottom:12px;">
+              Enter the 6-digit reset code and choose a new password.
+            </p>
+            <div id="resetDevHint" class="hidden" style="margin-bottom:12px; font-size:13px; line-height:1.5; color:#92400E; background:#FEF3C7; border:1px solid #FDE68A; border-radius:8px; padding:10px 12px;"></div>
+            <div class="input-group">
+              <label>Reset code</label>
+              <input type="text" id="resetCode" class="input-field" inputmode="numeric" maxlength="6" placeholder="000000" />
+            </div>
+            <div class="input-group">
+              <label>New password</label>
+              <input type="password" id="resetPassword" class="input-field" placeholder="At least 8 characters" autocomplete="new-password" />
+            </div>
+            <div id="resetError" class="error-text hidden"></div>
+            <button class="btn-primary" onclick="submitReset()">Set new password</button>
+          </div>
+          <button class="link-btn" style="margin-top:12px;" onclick="setAuthTab('login')">Back to log in</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== S-02 HOME (FIND A RIDE) ==================== -->
+    <div id="screen-s02" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <h1>Find a Ride</h1>
+        <span class="badge-seats" id="activeCount">&mdash;</span>
+      </div>
+      <div class="content">
+        <div class="input-group">
+          <input type="text" id="searchInput" class="input-field" placeholder="Where to? (e.g., Campus, DHA)" oninput="onSearchInput()" />
+        </div>
+        <div class="chips">
+          <button class="chip active" id="chip-all" onclick="setFilter('all')">All rides</button>
+          <button class="chip" id="chip-soon" onclick="setFilter('soon')">Leaving soon</button>
+          <button class="chip" id="chip-gender" onclick="setFilter('gender')">Same gender only</button>
+        </div>
+
+        <div style="font-size:15px; font-weight:700; margin-bottom:10px;">Rides leaving soon</div>
+        <div id="ridesList"><div class="loading">Loading rides…</div></div>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-03 RIDE DETAILS ==================== -->
+    <div id="screen-s03" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <div style="display:flex; align-items:center;">
+          <button class="back-btn" onclick="go('s02')">&larr;</button>
+          <h1>Ride details</h1>
+        </div>
+      </div>
+      <div class="content" id="rideDetailsBody"></div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-04 CONFIRM BOOKING ==================== -->
+    <div id="screen-s04" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <div style="display:flex; align-items:center;">
+          <button class="back-btn" onclick="go('s03')">&larr;</button>
+          <h1>Confirm booking</h1>
+        </div>
+      </div>
+      <div class="content" id="confirmBookingBody"></div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-05 BOOKING STATUS ==================== -->
+    <div id="screen-s05" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Booking status</h1></div>
+      <div class="content" id="bookingStatusBody"></div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-06 POST A RIDE ==================== -->
+    <div id="screen-s06" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <h1>Post a Ride</h1>
+        <span class="badge-seats" style="cursor:pointer;" onclick="toggleSavedRoutes()">Saved routes &#9662;</span>
+      </div>
+      <div class="content">
+        <div id="savedRoutesPicker" class="hidden">
+          <div class="card" style="border-color:var(--primary);">
+            <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Your saved routes</div>
+            <div id="savedRoutesList"></div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>From</label>
+          <input type="text" id="postFrom" class="input-field" placeholder="e.g. DHA Colony" />
+        </div>
+        <div class="input-group">
+          <label>To</label>
+          <input type="text" id="postTo" class="input-field" placeholder="e.g. FAST Campus" />
+        </div>
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--primary);">
+          <div>
+            <div style="font-size:14px; font-weight:700;">Same gender only</div>
+            <div style="font-size:12px; color:var(--slate);">Off unless you turn it on</div>
+          </div>
+          <input type="checkbox" id="postGender" style="width:20px; height:20px; accent-color:var(--primary);" />
+        </div>
+        <div class="input-group">
+          <label>Departure time (today)</label>
+          <input type="time" id="postTime" class="input-field" value="08:15" />
+        </div>
+        <div class="input-group">
+          <label>Seats</label>
+          <input type="number" id="postSeats" class="input-field" value="2" min="1" max="4" />
+        </div>
+        <div class="input-group">
+          <label>Fare per seat (Rs)</label>
+          <input type="number" id="postFare" class="input-field" value="150" min="0" />
+        </div>
+        <div id="postError" class="error-text hidden"></div>
+        <button class="btn-primary" id="postBtn" onclick="submitPostRide()">Post</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item active" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-07 RIDE POSTED ==================== -->
+    <div id="screen-s07" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Ride posted</h1></div>
+      <div class="content" style="text-align:center;">
+        <div style="width:76px; height:76px; border-radius:50%; background:var(--green-bg); border:2.5px solid var(--green); color:var(--green); font-size:36px; font-weight:700; display:flex; align-items:center; justify-content:center; margin:20px auto 14px;">
+          &#10003;
+        </div>
+        <h2 style="font-size:21px; margin-bottom:4px;">Your ride is live!</h2>
+        <p style="font-size:13px; color:var(--slate); margin-bottom:18px;">Verified FAST students can now request a seat.</p>
+        <div class="card" id="postedSummaryCard" style="text-align:left;"></div>
+        <button class="btn-primary" style="margin-top:24px;" onclick="go('s08')">View in My Rides</button>
+        <button class="btn-secondary" onclick="go('s02')">Back to Home</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item active" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-08 MY RIDES ==================== -->
+    <div id="screen-s08" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>My Rides</h1></div>
+      <div class="content">
+        <div class="seg-tabs">
+          <button class="seg-tab" id="tab-booked" onclick="switchMyTab('booked')">Booked</button>
+          <button class="seg-tab" id="tab-posted" onclick="switchMyTab('posted')">Posted</button>
+          <button class="seg-tab active" id="tab-requests" onclick="switchMyTab('requests')">Requests (<span id="reqCount">0</span>)</button>
+        </div>
+        <div id="myRidesBody"><div class="loading">Loading…</div></div>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item active" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-09 REQUEST DETAILS ==================== -->
+    <div id="screen-s09" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <div style="display:flex; align-items:center;">
+          <button class="back-btn" onclick="go('s08')">&larr;</button>
+          <h1>Request details</h1>
+        </div>
+      </div>
+      <div class="content" id="requestDetailsBody"></div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item active" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-10 SAFETY & HELP ==================== -->
+    <div id="screen-s10" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Safety &amp; Help</h1></div>
+      <div class="content">
+        <div style="background:#EFF6FF; border:1px solid #93C5FD; border-radius:12px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:14px; font-weight:700; color:#1E3A8A;">Verified FAST-NUCES Community</div>
+          <div style="font-size:12px; color:#1E3A8A; margin-top:4px;">Every rider and passenger is verified with an active university email address.</div>
+        </div>
+        <div class="card clickable" onclick="shareTrip()"><b>Share active trip</b><div style="font-size:12px; color:var(--slate);">Send driver &amp; plate info on WhatsApp</div></div>
+        <div class="card clickable" onclick="openContacts()"><b id="trustedContactsLabel">Trusted contacts (0 saved)</b><div style="font-size:12px; color:var(--slate);">Auto-notify family when trip starts</div></div>
+        <div class="card clickable" onclick="emergencyHelp()"><b>Emergency help</b><div style="font-size:12px; color:var(--slate);">Call 15 Police or FAST Campus Security</div></div>
+        <div class="card clickable" onclick="showHowItWorks()"><b>How UniDrive works</b><div style="font-size:12px; color:var(--slate);">Pickup rules, fuel split &amp; safety tips</div></div>
+        <button class="btn-primary" style="background:var(--red); margin-top:20px;" onclick="openReport()">Report a user</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item active" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-11 PROFILE ==================== -->
+    <div id="screen-s11" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Profile</h1></div>
+      <div class="content">
+        <div class="card" style="display:flex; align-items:center; gap:12px;">
+          <div id="profileAvatar" style="width:48px; height:48px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">?</div>
+          <div>
+            <div id="profileName" style="font-weight:700; font-size:16px;">&mdash;</div>
+            <span class="badge-verified">Verified student</span>
+            <div id="profileMeta" style="font-size:12px; color:var(--slate); margin-top:4px;">&mdash;</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kv-row"><span class="kv-label">Saved routes</span><span class="kv-val" id="profileRoutes">&mdash;</span></div>
+          <div class="kv-row"><span class="kv-label">Vehicle details</span><span class="kv-val" id="profileVehicle">&mdash;</span></div>
+          <div class="kv-row"><span class="kv-label">Language</span><span class="kv-val" id="profileLanguage">&mdash;</span></div>
+        </div>
+        <button class="btn-secondary" style="margin-top:0;" onclick="openEditProfile()">Edit details</button>
+        <button class="btn-danger-outline" onclick="doLogout()">Log out</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item active" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== REPORT SHEET ==================== -->
+    <div id="reportSheet" class="sheet hidden">
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <b>Report a user</b>
+          <button class="link-btn" onclick="closeReport()">Close</button>
+        </div>
+        <p class="muted" id="reportContext" style="margin-bottom:10px;"></p>
+        <div class="input-group">
+          <label>Reason</label>
+          <select id="reportCategory" class="input-field">
+            <option value="safety">Safety concern</option>
+            <option value="harassment">Harassment</option>
+            <option value="no_show">No-show</option>
+            <option value="payment">Payment issue</option>
+            <option value="fake_profile">Fake profile</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>What happened?</label>
+          <textarea id="reportDescription" class="input-field" placeholder="Describe the issue (at least 10 characters)"></textarea>
+        </div>
+        <div id="reportError" class="error-text hidden"></div>
+        <button class="btn-primary" id="reportBtn" onclick="submitReport()">Submit report</button>
+      </div>
+    </div>
+
+    <!-- ==================== CONTACTS SHEET ==================== -->
+    <div id="contactsSheet" class="sheet hidden">
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <b>Trusted contacts</b>
+          <button class="link-btn" onclick="closeContacts()">Close</button>
+        </div>
+        <div id="contactsList"><div class="loading">Loading…</div></div>
+        <div class="input-group" style="margin-top:12px;">
+          <label>Add a contact</label>
+          <input type="text" id="contactName" class="input-field" placeholder="Name" style="margin-bottom:8px;" />
+          <input type="tel" id="contactPhone" class="input-field" placeholder="Phone (e.g. 0300-1234567)" style="margin-bottom:8px;" />
+          <input type="text" id="contactRelation" class="input-field" placeholder="Relation (optional)" />
+        </div>
+        <div id="contactError" class="error-text hidden"></div>
+        <button class="btn-primary" onclick="addContact()">Save contact</button>
+      </div>
+    </div>
+
+    <!-- ==================== EDIT PROFILE SHEET ==================== -->
+    <div id="editProfileSheet" class="sheet hidden">
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <b>Edit details</b>
+          <button class="link-btn" onclick="closeEditProfile()">Close</button>
+        </div>
+        <div class="input-group"><label>Full name</label><input type="text" id="editName" class="input-field" /></div>
+        <div class="input-group"><label>Department</label><input type="text" id="editDepartment" class="input-field" /></div>
+        <div class="input-group"><label>Phone</label><input type="tel" id="editPhone" class="input-field" placeholder="0300-1234567" /></div>
+        <div class="input-group"><label>Vehicle model</label><input type="text" id="editVehicleModel" class="input-field" placeholder="e.g. Honda City" /></div>
+        <div class="input-group"><label>Vehicle plate</label><input type="text" id="editVehiclePlate" class="input-field" placeholder="e.g. FSD-1234" /></div>
+        <div class="input-group">
+          <label>Language</label>
+          <select id="editLanguage" class="input-field">
+            <option value="en">English</option>
+            <option value="ur">اردو</option>
+          </select>
+        </div>
+        <div id="editProfileError" class="error-text hidden"></div>
+        <button class="btn-primary" onclick="saveProfile()">Save changes</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+      <span style="background:var(--green); width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;">&#10003;</span>
+      <span id="toastMsg">Request accepted!</span>
+    </div>
+  </div>
+
+  <script>
+    /* ===================================================================
+       UniDrive client — talks to the REST API on the same origin.
+       All data below comes from the database; nothing is hardcoded.
+       =================================================================== */
+
+    const state = {
+      me: null,
+      filter: 'all',
+      search: '',
+      searchTimer: null,
+      selectedRide: null,
+      selectedBooking: null,
+      myTab: 'requests',
+      lastPosted: null,
+      reportContext: null,
+      savedRoutes: [],
+    };
+
+    const screenTitles = {
+      s01: 'S-01 Verify University Email',
+      s02: 'S-02 Home (Find a Ride)',
+      s03: 'S-03 Ride Details',
+      s04: 'S-04 Confirm Booking',
+      s05: 'S-05 Booking Status',
+      s06: 'S-06 Post a Ride',
+      s07: 'S-07 Ride Posted Confirmation',
+      s08: 'S-08 My Rides',
+      s09: 'S-09 Request Details',
+      s10: 'S-10 Safety & Help',
+      s11: 'S-11 Profile',
+    };
+
+    /* ----------------------------- helpers ----------------------------- */
+
+    function esc(value) {
+      return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+
+    function getCookie(name) {
+      const parts = document.cookie ? document.cookie.split(';') : [];
+      for (const part of parts) {
+        const idx = part.indexOf('=');
+        if (idx === -1) continue;
+        if (part.slice(0, idx).trim() === name) {
+          return decodeURIComponent(part.slice(idx + 1).trim());
+        }
+      }
+      return null;
+    }
+
+    const API = {
+      async request(method, path, body) {
+        const headers = {};
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        if (method !== 'GET') {
+          const token = getCookie('unidrive_csrf');
+          if (token) headers['X-CSRF-Token'] = token;
+        }
+        let res;
+        try {
+          res = await fetch(path, {
+            method,
+            headers,
+            credentials: 'same-origin',
+            body: body === undefined ? undefined : JSON.stringify(body),
+          });
+        } catch (networkError) {
+          const err = new Error('Cannot reach the server. Is the backend running?');
+          err.status = 0;
+          throw err;
+        }
+        let data = null;
+        try { data = await res.json(); } catch { /* empty body */ }
+        if (!res.ok) {
+          const err = new Error((data && data.error && data.error.message) || 'Request failed.');
+          err.status = res.status;
+          err.code = data && data.error ? data.error.code : null;
+          err.details = data && data.error ? data.error.details : null;
+          if (res.status === 401 && !path.startsWith('/api/auth/')) {
+            state.me = null;
+            go('s01');
+          }
+          throw err;
+        }
+        return data;
+      },
+      get: (path) => API.request('GET', path),
+      post: (path, body) => API.request('POST', path, body),
+      patch: (path, body) => API.request('PATCH', path, body),
+      del: (path, body) => API.request('DELETE', path, body),
+    };
+
+    function toast(message, isError) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      el.classList.toggle('error', !!isError);
+      el.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function setBusy(button, busy, label) {
+      if (!button) return;
+      if (busy) {
+        button.dataset.label = button.textContent;
+        button.disabled = true;
+        button.textContent = label || 'Please wait…';
+      } else {
+        button.disabled = false;
+        if (button.dataset.label) button.textContent = button.dataset.label;
+      }
+    }
+
+    function showError(id, message) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!message) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+
+    function fieldErrors(err) {
+      if (err && err.details && typeof err.details === 'object') {
+        const first = Object.values(err.details)[0];
+        if (first) return String(first);
+      }
+      return err.message;
+    }
+
+    function fmtTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function fmtWhen(iso) {
+      const d = new Date(iso);
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      const tomorrow = new Date(now.getTime() + 86400000);
+      if (sameDay) return 'Today, ' + fmtTime(iso);
+      if (d.toDateString() === tomorrow.toDateString()) return 'Tomorrow, ' + fmtTime(iso);
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + fmtTime(iso);
+    }
+
+    function leavesIn(iso) {
+      const diff = new Date(iso).getTime() - Date.now();
+      if (diff <= 0) return 'Leaving now';
+      const mins = Math.round(diff / 60000);
+      if (mins < 60) return `Leaves in ${mins} min`;
+      const hrs = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return rem ? `Leaves in ${hrs}h ${rem}m` : `Leaves in ${hrs}h`;
+    }
+
+    function ratingText(rating) {
+      return rating === null || rating === undefined ? 'New driver' : 'Rating ' + rating;
+    }
+
+    /* ------------------------------- nav ------------------------------- */
+
+    function go(id) {
+      document.querySelectorAll('[id^="screen-"]').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById('screen-' + id);
+      if (target) target.classList.remove('hidden');
+      document.getElementById('screenIndicator').textContent = 'Active Screen: ' + screenTitles[id];
+      if (id === 's02') loadRides();
+      if (id === 's06') loadSavedRoutes();
+      if (id === 's08') loadMyRides();
+      if (id === 's10') loadSafety();
+      if (id === 's11') loadProfile();
+    }
+
+    /* ------------------------------- auth ------------------------------ */
+
+    function setAuthTab(tab) {
+      ['login', 'signup'].forEach((t) => {
+        document.getElementById('authTab-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('authLoginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('authSignupForm').classList.toggle('hidden', tab !== 'signup');
+      document.getElementById('authVerifyForm').classList.add('hidden');
+      document.getElementById('authForgotForm').classList.add('hidden');
+      document.getElementById('authTabs').classList.remove('hidden');
+      showError('loginError', '');
+      showError('signupError', '');
+    }
+
+    /**
+     * Show the email verification step.
+     *
+     * The code is never pre-filled — the user must enter it, so verification is
+     * genuinely exercised. When the server did not send a real email (no SMTP
+     * configured, or the demo exposes codes) we say so plainly and display the
+     * code on screen instead of pretending a message is on its way.
+     */
+    function showVerify(email, data) {
+      const info = data || {};
+      document.getElementById('authTabs').classList.add('hidden');
+      document.getElementById('authLoginForm').classList.add('hidden');
+      document.getElementById('authSignupForm').classList.add('hidden');
+      document.getElementById('authForgotForm').classList.add('hidden');
+      document.getElementById('authVerifyForm').classList.remove('hidden');
+      document.getElementById('verifyEmailLabel').textContent = email;
+      showError('verifyError', '');
+      document.getElementById('verifyCode').value = '';
+      setCodeHint('verifyDevHint', info, {
+        sent: 'We sent a 6-digit code to <b>' + esc(email) + '</b>. Check your inbox and spam folder.',
+        reenter: 'Enter the 6-digit code that was sent to <b>' + esc(email) +
+          '</b> when the account was created. Need a new one? Tap “Resend code”.',
+        demo: 'No email was sent — this app is running without a mail server. Your code is <b>' +
+          esc(info.devCode) + '</b>. Type it below to continue.',
+      });
+    }
+
+    /**
+     * Render the small notice above a code field. It shows either "check your
+     * inbox" or, in demo mode, the actual code with an explanation.
+     */
+    function setCodeHint(id, info, messages) {
+      const el = document.getElementById(id);
+      if (info.devCode) {
+        el.innerHTML = messages.demo;
+        el.classList.remove('hidden');
+      } else if (info.emailDelivered === undefined) {
+        el.innerHTML = messages.reenter;
+        el.classList.remove('hidden');
+      } else if (info.emailDelivered === false) {
+        el.innerHTML = 'The server could not deliver email right now. Please try “Resend code” in a moment.';
+        el.classList.remove('hidden');
+      } else {
+        el.innerHTML = messages.sent;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function showForgot() {
+      document.getElementById('authTabs').classList.add('hidden');
+      document.getElementById('authLoginForm').classList.add('hidden');
+      document.getElementById('authSignupForm').classList.add('hidden');
+      document.getElementById('authVerifyForm').classList.add('hidden');
+      document.getElementById('authForgotForm').classList.remove('hidden');
+      document.getElementById('forgotEmail').value = document.getElementById('loginEmail').value.trim();
+      document.getElementById('resetStep').classList.add('hidden');
+      showError('forgotError', '');
+      showError('resetError', '');
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      showError('loginError', '');
+      if (!email || !password) return showError('loginError', 'Enter your email and password.');
+      const btn = document.getElementById('loginBtn');
+      setBusy(btn, true, 'Logging in…');
+      try {
+        const data = await API.post('/api/auth/login', { email, password });
+        state.me = data.user;
+        toast('Welcome back, ' + data.user.name.split(' ')[0] + '!');
+        go('s02');
+      } catch (err) {
+        if (err.code === 'FORBIDDEN' && /verify/i.test(err.message)) {
+          showVerify(email);
+          toast('Please verify your email first.', true);
+        } else {
+          showError('loginError', err.message);
+        }
+      } finally {
+        setBusy(btn, false);
+      }
+    }
+
+    async function doSignup() {
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const department = document.getElementById('signupDepartment').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      showError('signupError', '');
+      if (!name || !email || !password) return showError('signupError', 'Fill in your name, email and password.');
+      const btn = document.getElementById('signupBtn');
+      setBusy(btn, true, 'Creating account…');
+      try {
+        const data = await API.post('/api/auth/register', { name, email, password, department });
+        if (data.verificationRequired) {
+          showVerify(email, data);
+          toast(data.devCode ? 'Account created. Enter the code shown below.' : 'Check your email for the verification code.');
+        } else {
+          toast('Account created. Please log in.');
+          setAuthTab('login');
+        }
+      } catch (err) {
+        showError('signupError', fieldErrors(err));
+      } finally {
+        setBusy(btn, false);
+      }
+    }
+
+    async function doVerify() {
+      const email = document.getElementById('verifyEmailLabel').textContent;
+      const code = document.getElementById('verifyCode').value.trim();
+      showError('verifyError', '');
+      if (!code) return showError('verifyError', 'Enter the code from your email.');
+      const btn = document.getElementById('verifyBtn');
+      setBusy(btn, true, 'Verifying…');
+      try {
+        const data = await API.post('/api/auth/verify-email', { email, code });
+        state.me = data.user;
+        toast('Email verified. Welcome to UniDrive!');
+        go('s02');
+      } catch (err) {
+        showError('verifyError', fieldErrors(err));
+      } finally {
+        setBusy(btn, false);
+      }
+    }
+
+    async function doResend() {
+      const email = document.getElementById('verifyEmailLabel').textContent;
+      try {
+        const data = await API.post('/api/auth/resend-verification', { email });
+        document.getElementById('verifyCode').value = '';
+        setCodeHint('verifyDevHint', data, {
+          sent: 'A new code is on its way to <b>' + esc(email) + '</b>.',
+          reenter: 'If <b>' + esc(email) + '</b> already has a verified account, no new code was needed. Otherwise check your inbox.',
+          demo: 'No email was sent — no mail server is configured. Your new code is <b>' +
+            esc(data.devCode) + '</b>. Type it below to continue.',
+        });
+        toast(data.devCode ? 'New code generated — see the notice below.' : 'A new code has been sent.');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    async function requestReset() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      showError('forgotError', '');
+      if (!email) return showError('forgotError', 'Enter your university email.');
+      try {
+        const data = await API.post('/api/auth/forgot-password', { email });
+        document.getElementById('resetStep').classList.remove('hidden');
+        document.getElementById('resetCode').value = '';
+        document.getElementById('resetPassword').value = '';
+        setCodeHint('resetDevHint', data, {
+          sent: 'We sent a 6-digit reset code to <b>' + esc(email) + '</b>. It expires in 15 minutes.',
+          reenter: 'If an account exists for <b>' + esc(email) +
+            '</b>, a reset code is now in your inbox. Check your spam folder too.',
+          demo: 'No email was sent — this app is running without a mail server. Your reset code is <b>' +
+            esc(data.devCode) + '</b>. Enter it below with a new password.',
+        });
+        toast(data.devCode ? 'Reset code generated — see the notice below.' : 'Reset code sent to your email.');
+      } catch (err) {
+        showError('forgotError', err.message);
+      }
+    }
+
+    async function submitReset() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      const code = document.getElementById('resetCode').value.trim();
+      const password = document.getElementById('resetPassword').value;
+      showError('resetError', '');
+      if (!code || !password) return showError('resetError', 'Enter the code and your new password.');
+      try {
+        await API.post('/api/auth/reset-password', { email, code, password });
+        toast('Password updated. Please log in.');
+        setAuthTab('login');
+      } catch (err) {
+        showError('resetError', fieldErrors(err));
+      }
+    }
+
+    async function doLogout() {
+      try { await API.post('/api/auth/logout'); } catch { /* ignore */ }
+      state.me = null;
+      document.getElementById('loginPassword').value = '';
+      setAuthTab('login');
+      go('s01');
+      toast('Logged out.');
+    }
+
+    /* --------------------------- find a ride --------------------------- */
+
+    function setFilter(f) {
+      state.filter = f;
+      document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+      document.getElementById('chip-' + f).classList.add('active');
+      loadRides();
+    }
+
+    function onSearchInput() {
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => {
+        state.search = document.getElementById('searchInput').value.trim();
+        loadRides();
+      }, 300);
+    }
+
+    async function loadRides() {
+      const list = document.getElementById('ridesList');
+      const params = new URLSearchParams();
+      if (state.search) params.set('q', state.search);
+      if (state.filter === 'gender') params.set('genderOnly', 'true');
+      if (state.filter === 'soon') params.set('before', new Date(Date.now() + 3600000).toISOString());
+
+      try {
+        const data = await API.get('/api/rides?' + params.toString());
+        const rides = data.items || [];
+        document.getElementById('activeCount').textContent = rides.length + ' active';
+
+        if (!rides.length) {
+          list.innerHTML = `<div class="empty">No rides match your search right now.<br>Try clearing filters or check back soon.</div>`;
+          return;
+        }
+
+        list.innerHTML = rides.map((r) => `
+          <div class="card clickable" onclick="openRide(${r.id})">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span style="font-size:16px; font-weight:700;">${esc(leavesIn(r.departAt))}</span>
+              <span style="font-size:16px; font-weight:700; color:var(--primary);">Rs ${r.fare}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:14px; color:var(--ink);">${esc(r.route)}</span>
+              <span class="${r.seatsAvailable === 1 ? 'badge-amber' : 'badge-seats'}">${r.seatsAvailable} ${r.seatsAvailable === 1 ? 'seat' : 'seats'} left</span>
+            </div>
+            <div style="font-size:13px; font-weight:700;">
+              ${esc(r.driver.name)} <span class="badge-verified" style="margin-left:6px;">Verified</span> &middot; ${esc(ratingText(r.driver.rating))}
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        list.innerHTML = `<div class="empty">Could not load rides.<br>${esc(err.message)}</div>`;
+      }
+    }
+
+    async function openRide(id) {
+      const body = document.getElementById('rideDetailsBody');
+      body.innerHTML = '<div class="loading">Loading ride…</div>';
+      go('s03');
+      try {
+        const data = await API.get('/api/rides/' + id);
+        state.selectedRide = data.ride;
+        renderRideDetails(data.ride);
+      } catch (err) {
+        body.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderRideDetails(ride) {
+      const body = document.getElementById('rideDetailsBody');
+      const isMine = state.me && ride.driver.id === state.me.id;
+      const initial = (ride.driver.name || '?').charAt(0).toUpperCase();
+
+      body.innerHTML = `
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:46px; height:46px; border-radius:50%; background:#E0F2FE; color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">${esc(initial)}</div>
+            <div>
+              <div style="font-weight:700; font-size:16px;">${esc(ride.driver.name)} <span class="badge-verified">Verified student</span></div>
+              <div style="font-size:12px; color:var(--slate); margin-top:3px;">${esc(ride.driver.department || 'FAST-NUCES')} &middot; ${esc(ratingText(ride.driver.rating))}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kv-row"><span class="kv-label">Route</span><span class="kv-val">${esc(ride.route)}</span></div>
+          <div class="kv-row"><span class="kv-label">Leaves</span><span class="kv-val">${esc(fmtWhen(ride.departAt))}</span></div>
+          <div class="kv-row"><span class="kv-label">Vehicle</span><span class="kv-val">${esc(ride.vehicle || 'Not provided')}</span></div>
+          <div class="kv-row"><span class="kv-label">Seats left</span><span class="kv-val" style="color:var(--green);">${ride.seatsAvailable}</span></div>
+          <div class="kv-row"><span class="kv-label">Fare</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${ride.fare} per seat</span></div>
+          ${ride.pickupNote ? `<div class="kv-row"><span class="kv-label">Pickup note</span><span class="kv-val">${esc(ride.pickupNote)}</span></div>` : ''}
+          ${ride.genderOnly ? `<div style="margin-top:10px;"><span class="badge-amber">Same gender only</span></div>` : ''}
+          ${ride.contactUnlocked && ride.driver.phone
+            ? `<div class="kv-row"><span class="kv-label">Driver phone</span><span class="kv-val" style="color:var(--primary);">${esc(ride.driver.phone)}</span></div>`
+            : `<p style="font-size:12px; color:var(--slate); margin-top:10px;">Phone number unlocks after your seat is confirmed.</p>`}
+          ${!isMine ? `<div style="color:var(--red); font-size:13px; font-weight:700; margin-top:8px; cursor:pointer;" onclick="openReportForSelectedRide()">Report a user</div>` : ''}
+        </div>
+        ${isMine
+          ? `<div class="card" style="text-align:center; color:var(--slate); font-size:13px;">This is your ride. Manage it from My Rides.</div>`
+          : ride.seatsAvailable > 0
+            ? `<button class="btn-primary" style="margin-top:20px;" onclick="openConfirm()">Book &middot; Rs ${ride.fare}</button>`
+            : `<button class="btn-primary" style="margin-top:20px; background:#94A3B8;" disabled>Ride is full</button>`}
+      `;
+    }
+
+    function openConfirm() {
+      const ride = state.selectedRide;
+      if (!ride) return go('s02');
+      document.getElementById('confirmBookingBody').innerHTML = `
+        <div style="font-size:16px; font-weight:700;">Review your ride before booking</div>
+        <div style="font-size:13px; color:var(--slate); margin-bottom:14px;">Your seat is held once the rider replies.</div>
+        <div class="card">
+          <div class="kv-row"><span class="kv-label">Driver</span><span class="kv-val">${esc(ride.driver.name)}</span></div>
+          <div class="kv-row"><span class="kv-label">Route</span><span class="kv-val">${esc(ride.route)}</span></div>
+          <div class="kv-row"><span class="kv-label">Time</span><span class="kv-val">${esc(fmtWhen(ride.departAt))}</span></div>
+          <div class="kv-row"><span class="kv-label">Seats</span><span class="kv-val">1 seat</span></div>
+          <div class="kv-row"><span class="kv-label">Total fare</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${ride.fare}</span></div>
+          <p style="font-size:12px; color:var(--slate); margin-top:10px;">Pay directly to the driver after ride completion.</p>
+        </div>
+        <div class="input-group" style="margin-top:8px;">
+          <label>Pickup spot <span class="muted">(optional)</span></label>
+          <input type="text" id="bookingPickup" class="input-field" placeholder="e.g. DHA Main Gate" />
+        </div>
+        <div id="bookingError" class="error-text hidden"></div>
+        <button class="btn-primary" id="confirmBtn" style="margin-top:16px;" onclick="confirmRide()">Confirm</button>
+        <button class="btn-secondary" onclick="go('s03')">Back</button>
+      `;
+      go('s04');
+    }
+
+    async function confirmRide() {
+      const ride = state.selectedRide;
+      if (!ride) return go('s02');
+      showError('bookingError', '');
+      const pickup = document.getElementById('bookingPickup').value.trim();
+      const btn = document.getElementById('confirmBtn');
+      setBusy(btn, true, 'Booking…');
+      try {
+        const data = await API.post(`/api/rides/${ride.id}/bookings`, { seats: 1, pickupNote: pickup || undefined });
+        // Fetch fresh detail so the status screen reflects authoritative state.
+        let booking = data.booking;
+        try {
+          const fresh = await API.get('/api/bookings/' + booking.id);
+          booking = fresh.booking;
+        } catch { /* fall back to create response */ }
+        state.selectedBooking = booking;
+        renderBookingStatus(booking, ride);
+      } catch (err) {
+        if (err.status === 401) return;
+        showError('bookingError', err.message);
+      } finally {
+        setBusy(btn, false);
+      }
+    }
+
+    function renderBookingStatus(booking, ride) {
+      const body = document.getElementById('bookingStatusBody');
+      const pending = booking.status === 'pending';
+      const contact = booking.driverContact;
+      body.innerHTML = `
+        <div style="background:${pending ? 'var(--amber-bg)' : 'var(--green-bg)'}; border:1.5px solid ${pending ? 'var(--amber)' : 'var(--green)'}; border-radius:12px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:16px; font-weight:700; color:${pending ? 'var(--amber)' : 'var(--green)'};">${pending ? 'Request sent!' : 'Booking confirmed!'}</div>
+          <div style="font-size:13px; color:#14532D; margin-top:4px;">${pending
+            ? esc(ride.driver.name) + ' will review your request shortly.'
+            : esc(ride.driver.name) + ' accepted your seat request.'}</div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700; font-size:15px; margin-bottom:6px;">${pending ? 'Driver Contact Locked' : 'Driver Contact Unlocked'}</div>
+          <div style="font-size:13px; color:var(--slate); margin-bottom:4px;">Vehicle: ${esc(ride.vehicle || 'Not provided')}</div>
+          ${contact
+            ? `<div style="font-size:14px; font-weight:700; color:var(--primary); margin-bottom:12px;">Phone: ${esc(contact.phone)}</div>
+               <div style="display:flex; gap:10px;">
+                 <a class="btn-primary" style="height:40px; font-size:13px;" href="tel:${esc(contact.phone)}">Call Driver</a>
+                 <a class="btn-secondary" style="height:40px; font-size:13px; margin-top:0;" href="sms:${esc(contact.phone)}">Message</a>
+               </div>`
+            : `<p style="font-size:12px; color:var(--slate);">Phone number unlocks once your seat is confirmed.</p>`}
+        </div>
+        <button class="btn-primary" style="background:var(--accent); margin-top:16px;" onclick="switchMyTab('booked'); go('s08')">View in My Rides</button>
+        <button class="btn-danger-outline" onclick="cancelBooking(${booking.id})">Cancel request</button>
+      `;
+      go('s05');
+    }
+
+    /* ----------------------------- post ride --------------------------- */
+
+    async function loadSavedRoutes() {
+      try {
+        const data = await API.get('/api/users/me/saved-routes');
+        state.savedRoutes = data.items || [];
+      } catch {
+        state.savedRoutes = [];
+      }
+    }
+
+    function toggleSavedRoutes() {
+      const picker = document.getElementById('savedRoutesPicker');
+      if (!picker.classList.contains('hidden')) {
+        picker.classList.add('hidden');
+        return;
+      }
+      const list = document.getElementById('savedRoutesList');
+      if (!state.savedRoutes.length) {
+        list.innerHTML = '<div class="muted">No saved routes yet. Post a ride and it will be saved here.</div>';
+      } else {
+        list.innerHTML = state.savedRoutes.map((r) => `
+          <div class="kv-row" style="cursor:pointer;" onclick="applySavedRoute(${r.id})">
+            <span class="kv-label">${esc(r.from)} &harr; ${esc(r.to)}</span>
+            <span class="kv-val">${esc(r.defaultTime || '')}</span>
+          </div>`).join('');
+      }
+      picker.classList.remove('hidden');
+    }
+
+    function applySavedRoute(id) {
+      const route = state.savedRoutes.find((r) => r.id === id);
+      if (!route) return;
+      document.getElementById('postFrom').value = route.from;
+      document.getElementById('postTo').value = route.to;
+      if (route.defaultTime) document.getElementById('postTime').value = route.defaultTime;
+      if (route.defaultSeats) document.getElementById('postSeats').value = route.defaultSeats;
+      if (route.defaultFare !== null && route.defaultFare !== undefined) document.getElementById('postFare').value = route.defaultFare;
+      document.getElementById('savedRoutesPicker').classList.add('hidden');
+      toast('Saved route loaded!');
+    }
+
+    async function submitPostRide() {
+      showError('postError', '');
+      const from = document.getElementById('postFrom').value.trim();
+      const to = document.getElementById('postTo').value.trim();
+      const time = document.getElementById('postTime').value;
+      const seats = Number(document.getElementById('postSeats').value);
+      const fare = Number(document.getElementById('postFare').value);
+      const genderOnly = document.getElementById('postGender').checked;
+
+      if (!from || !to) return showError('postError', 'Enter both pickup and destination.');
+      if (!time) return showError('postError', 'Choose a departure time.');
+
+      // Build today's departure timestamp; if it has passed, assume tomorrow.
+      const [hh, mm] = time.split(':').map(Number);
+      const depart = new Date();
+      depart.setHours(hh, mm, 0, 0);
+      if (depart.getTime() < Date.now()) depart.setDate(depart.getDate() + 1);
+
+      const btn = document.getElementById('postBtn');
+      setBusy(btn, true, 'Posting…');
+      try {
+        const data = await API.post('/api/rides', {
+          from, to, departAt: depart.toISOString(), seats, fare, genderOnly,
+        });
+        state.lastPosted = data.ride;
+        renderPostedSummary(data.ride);
+        // Reset the form for the next post.
+        document.getElementById('postGender').checked = false;
+        go('s07');
+      } catch (err) {
+        showError('postError', fieldErrors(err));
+      } finally {
+        setBusy(btn, false);
+      }
+    }
+
+    function renderPostedSummary(ride) {
+      document.getElementById('postedSummaryCard').innerHTML = `
+        <div class="kv-row"><span class="kv-label">Route</span><span class="kv-val">${esc(ride.route)}</span></div>
+        <div class="kv-row"><span class="kv-label">Departure</span><span class="kv-val">${esc(fmtWhen(ride.departAt))}</span></div>
+        <div class="kv-row"><span class="kv-label">Seats Offered</span><span class="kv-val" style="color:var(--green);">${ride.seatsTotal} seats</span></div>
+        <div class="kv-row"><span class="kv-label">Fare per seat</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${ride.fare}</span></div>
+      `;
+    }
+
+    /* ------------------------------ my rides --------------------------- */
+
+    function switchMyTab(tab) {
+      state.myTab = tab;
+      document.querySelectorAll('.seg-tab').forEach((b) => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      loadMyRides();
+    }
+
+    async function loadMyRides() {
+      const body = document.getElementById('myRidesBody');
+      body.innerHTML = '<div class="loading">Loading…</div>';
+      try {
+        if (state.myTab === 'booked') return await renderBooked();
+        if (state.myTab === 'posted') return await renderPosted();
+        return await renderRequests();
+      } catch (err) {
+        body.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function renderBooked() {
+      const data = await API.get('/api/bookings?limit=50');
+      const items = (data.items || []).filter((b) => b.status !== 'cancelled');
+      const body = document.getElementById('myRidesBody');
+      if (!items.length) {
+        body.innerHTML = `<div class="empty"><h3 style="margin-bottom:6px;">No booked rides</h3>Find a ride from the home screen to book a seat.</div>`;
+        return;
+      }
+      const badge = { pending: 'badge-amber', confirmed: 'badge-seats', completed: 'badge-verified', declined: 'badge-red' };
+      body.innerHTML = items.map((b) => `
+        <div class="card clickable" onclick="openBooking(${b.id})">
+          <div style="font-weight:700;">${esc(b.ride.route)}</div>
+          <div style="font-size:13px; color:var(--slate); margin:4px 0;">Driver: ${esc(b.ride.driverName)} &middot; Rs ${b.fareTotal}</div>
+          <div style="font-size:12px; color:var(--slate); margin-bottom:8px;">${esc(fmtWhen(b.ride.departAt))}</div>
+          <span class="${badge[b.status] || 'badge-seats'}">${esc(b.status.charAt(0).toUpperCase() + b.status.slice(1))}</span>
+        </div>
+      `).join('');
+    }
+
+    async function renderPosted() {
+      const data = await API.get('/api/rides/mine?limit=50');
+      const items = data.items || [];
+      const body = document.getElementById('myRidesBody');
+      if (!items.length) {
+        body.innerHTML = `<div class="empty"><h3 style="margin-bottom:6px;">No posted rides</h3><button class="btn-primary" style="margin-top:12px;" onclick="go('s06')">Post a Ride</button></div>`;
+        return;
+      }
+      const badge = { active: 'badge-seats', full: 'badge-amber', cancelled: 'badge-red', completed: 'badge-verified' };
+      body.innerHTML = items.map((r) => `
+        <div class="card">
+          <div style="font-weight:700;">${esc(r.route)}</div>
+          <div style="font-size:13px; color:var(--slate); margin:4px 0;">${esc(fmtWhen(r.departAt))} &middot; ${r.seatsAvailable}/${r.seatsTotal} seats &middot; Rs ${r.fare}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <span class="${badge[r.status] || 'badge-seats'}">${esc(r.status.charAt(0).toUpperCase() + r.status.slice(1))}</span>
+            ${['active', 'full'].includes(r.status) ? `<button class="link-btn" style="color:var(--red);" onclick="cancelRide(${r.id})">Cancel ride</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function renderRequests() {
+      const data = await API.get('/api/bookings/incoming?status=pending&limit=50');
+      const items = data.items || [];
+      document.getElementById('reqCount').textContent = items.length;
+      const body = document.getElementById('myRidesBody');
+      if (!items.length) {
+        body.innerHTML = `<div style="text-align:center; padding:40px 10px;"><h3 style="margin-bottom:6px;">No requests yet</h3><p style="font-size:13px; color:var(--slate); margin-bottom:16px;">All pending passenger requests have been handled.</p><button class="btn-primary" onclick="go('s06')">Post a Ride</button></div>`;
+        return;
+      }
+      // Group by ride for a clear, ride-first layout.
+      const groups = {};
+      for (const b of items) {
+        const key = b.ride.id;
+        if (!groups[key]) groups[key] = { ride: b.ride, bookings: [] };
+        groups[key].bookings.push(b);
+      }
+      body.innerHTML = Object.values(groups).map((g) => `
+        <div style="font-size:14px; font-weight:700; margin-bottom:10px;">${esc(g.ride.route)} &middot; ${esc(fmtTime(g.ride.departAt))}</div>
+        ${g.bookings.map((b) => `
+          <div class="card clickable" onclick="openRequest(${b.id})">
+            <div style="font-size:16px; font-weight:700;">${esc(b.passenger.name)} <span class="badge-verified">Verified</span></div>
+            <div style="font-size:12px; color:var(--slate); margin:3px 0;">${esc(b.passenger.department || 'FAST-NUCES')} &middot; ${esc(ratingText(b.passenger.rating))}</div>
+            <div style="font-size:13px; font-weight:600; margin-bottom:10px;">${b.seats} seat${b.seats > 1 ? 's' : ''} &middot; Rs ${b.fareTotal} &middot; ${esc(timeAgo(b.createdAt))}</div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn-primary" style="height:40px; font-size:14px;" onclick="event.stopPropagation(); handleReq(${b.id}, true)">Accept</button>
+              <button class="btn-danger-outline" style="height:40px; font-size:14px; margin-top:0;" onclick="event.stopPropagation(); handleReq(${b.id}, false)">Decline</button>
+            </div>
+          </div>
+        `).join('')}
+      `).join('');
+    }
+
+    function timeAgo(iso) {
+      const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `Sent ${mins} min ago`;
+      const hrs = Math.round(mins / 60);
+      return `Sent ${hrs}h ago`;
+    }
+
+    async function openBooking(id) {
+      try {
+        const data = await API.get('/api/bookings/' + id);
+        const b = data.booking;
+        const body = document.getElementById('requestDetailsBody');
+        body.innerHTML = `
+          <div class="card">
+            <div class="kv-row"><span class="kv-label">Route</span><span class="kv-val">${esc(b.ride.route)}</span></div>
+            <div class="kv-row"><span class="kv-label">Driver</span><span class="kv-val">${esc(b.ride.driverName)}</span></div>
+            <div class="kv-row"><span class="kv-label">When</span><span class="kv-val">${esc(fmtWhen(b.ride.departAt))}</span></div>
+            <div class="kv-row"><span class="kv-label">Status</span><span class="kv-val">${esc(b.status)}</span></div>
+            <div class="kv-row"><span class="kv-label">Fare</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${b.fareTotal}</span></div>
+            ${b.driverContact ? `<div class="kv-row"><span class="kv-label">Driver phone</span><span class="kv-val" style="color:var(--primary);">${esc(b.driverContact.phone)}</span></div>` : ''}
+          </div>
+          ${['pending', 'confirmed'].includes(b.status) ? `<button class="btn-danger-outline" onclick="cancelBooking(${b.id})">Cancel booking</button>` : ''}
+        `;
+        go('s09');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    async function openRequest(id) {
+      try {
+        const data = await API.get('/api/bookings/' + id);
+        const b = data.booking;
+        state.selectedBooking = b;
+        const initial = (b.passenger.name || '?').charAt(0).toUpperCase();
+        document.getElementById('requestDetailsBody').innerHTML = `
+          <div class="card" style="display:flex; align-items:center; gap:12px;">
+            <div style="width:46px; height:46px; border-radius:50%; background:#E0F2FE; color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">${esc(initial)}</div>
+            <div>
+              <div style="font-weight:700; font-size:16px;">${esc(b.passenger.name)} <span class="badge-verified">Verified student</span></div>
+              <div style="font-size:12px; color:var(--slate); margin-top:3px;">${esc(b.passenger.department || 'FAST-NUCES')} &middot; ${esc(ratingText(b.passenger.rating))} (${b.passenger.tripsCount} trips)</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="kv-row"><span class="kv-label">Ride Route</span><span class="kv-val">${esc(b.ride.route)}</span></div>
+            <div class="kv-row"><span class="kv-label">Pickup Spot</span><span class="kv-val">${esc(b.pickupNote || 'Not specified')}</span></div>
+            <div class="kv-row"><span class="kv-label">Seats Requested</span><span class="kv-val">${b.seats} seat${b.seats > 1 ? 's' : ''}</span></div>
+            <div class="kv-row"><span class="kv-label">Fare Share</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${b.fareTotal}</span></div>
+            ${b.message ? `<p style="font-size:12px; color:var(--slate); margin-top:10px;">"${esc(b.message)}"</p>` : ''}
+          </div>
+          ${b.status === 'pending'
+            ? `<button class="btn-primary" style="margin-top:20px;" onclick="handleReq(${b.id}, true)">Accept</button>
+               <button class="btn-danger-outline" onclick="handleReq(${b.id}, false)">Decline</button>`
+            : `<div class="card" style="text-align:center; color:var(--slate); font-size:13px;">This request is ${esc(b.status)}.</div>`}
+        `;
+        go('s09');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    async function handleReq(id, accepted) {
+      try {
+        await API.post(`/api/bookings/${id}/respond`, { decision: accepted ? 'accept' : 'decline' });
+        toast(accepted ? 'Request accepted! The passenger has been notified.' : 'Request declined.');
+        switchMyTab('requests');
+        go('s08');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    async function cancelBooking(id) {
+      if (!confirm('Cancel this booking?')) return;
+      try {
+        await API.post(`/api/bookings/${id}/cancel`);
+        toast('Booking cancelled.');
+        if (state.myTab === 'booked') { switchMyTab('booked'); go('s08'); }
+        else go('s08');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    async function cancelRide(id) {
+      if (!confirm('Cancel this ride? All pending requests will be notified.')) return;
+      try {
+        await API.post(`/api/rides/${id}/cancel`);
+        toast('Ride cancelled.');
+        loadMyRides();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    /* ------------------------------ safety ----------------------------- */
+
+    async function loadSafety() {
+      try {
+        const data = await API.get('/api/users/me/contacts');
+        document.getElementById('trustedContactsLabel').textContent = `Trusted contacts (${(data.items || []).length} saved)`;
+      } catch { /* non-fatal */ }
+    }
+
+    function shareTrip() {
+      const ride = state.selectedRide;
+      const text = ride
+        ? `I'm riding with ${ride.driver.name} (${ride.vehicle || 'vehicle n/a'}) from ${ride.route}. Phone: ${ride.driver.phone || 'unlocks on confirmation'}.`
+        : 'I am using UniDrive for my campus commute.';
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    }
+
+    function emergencyHelp() {
+      if (confirm('Call emergency services?\n\nOK = Police (15)\nCancel = Campus Security (041-111-128-128)')) {
+        window.location.href = 'tel:15';
+      } else {
+        window.location.href = 'tel:041111128128';
+      }
+    }
+
+    function showHowItWorks() {
+      alert(
+        'How UniDrive works\n\n' +
+        '1. Verify your university email to join the community.\n' +
+        '2. Post a ride with your route, time, seats and fare share.\n' +
+        '3. Passengers request a seat; you accept or decline.\n' +
+        '4. Contact details unlock only after a seat is confirmed.\n' +
+        '5. Fuel is split evenly — pay the driver directly after the trip.'
+      );
+    }
+
+    function openReportForSelectedRide() {
+      const ride = state.selectedRide;
+      if (!ride) return;
+      openReport({ rideId: ride.id, userId: ride.driver.id, context: 'Ride: ' + ride.route });
+    }
+
+    function openReport(opts) {
+      state.reportContext = opts || {};
+      document.getElementById('reportContext').textContent = (opts && opts.context) ? opts.context : '';
+      document.getElementById('reportDescription').value = '';
+      document.getElementById('reportCategory').value = 'safety';
+      showError('reportError', '');
+      document.getElementById('reportSheet').classList.remove('hidden');
+    }
+
+    function closeReport() {
+      document.getElementById('reportSheet').classList.add('hidden');
+    }
+
+    async function submitReport() {
+      const description = document.getElementById('reportDescription').value.trim();
+      const category = document.getElementById('reportCategory').value;
+      showError('reportError', '');
+      if (description.length < 10) return showError('reportError', 'Please describe the issue (at least 10 characters).');
+      const ctx = state.reportContext || {};
+      const btn = document.getElementById('reportBtn');
+      setBusy(btn, true, 'Submitting…');
+      try {
+        await API.post('/api/reports', {
+          category,
+          description,
+          rideId: ctx.rideId || undefined,
+          reportedUserId: ctx.userId || undefined,
+        });
+        closeReport();
+        toast('Report submitted for safety review.');
+      } catch (err) {
+        showError('reportError', fieldErrors(err));
+      } finally {
+        setBusy(btn, false);
+      }
+    }
+
+    async function openContacts() {
+      document.getElementById('contactsSheet').classList.remove('hidden');
+      document.getElementById('contactName').value = '';
+      document.getElementById('contactPhone').value = '';
+      document.getElementById('contactRelation').value = '';
+      showError('contactError', '');
+      await refreshContacts();
+    }
+
+    function closeContacts() {
+      document.getElementById('contactsSheet').classList.add('hidden');
+    }
+
+    async function refreshContacts() {
+      const list = document.getElementById('contactsList');
+      try {
+        const data = await API.get('/api/users/me/contacts');
+        const items = data.items || [];
+        if (!items.length) {
+          list.innerHTML = '<div class="muted">No trusted contacts yet. Add a family member or friend below.</div>';
+        } else {
+          list.innerHTML = items.map((c) => `
+            <div class="kv-row">
+              <span class="kv-label">${esc(c.name)}${c.relation ? ' &middot; ' + esc(c.relation) : ''}<br><span class="muted">${esc(c.phone)}</span></span>
+              <button class="link-btn" style="color:var(--red);" onclick="deleteContact(${c.id})">Remove</button>
+            </div>`).join('');
+        }
+        document.getElementById('trustedContactsLabel').textContent = `Trusted contacts (${items.length} saved)`;
+      } catch (err) {
+        list.innerHTML = `<div class="muted">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function addContact() {
+      const name = document.getElementById('contactName').value.trim();
+      const phone = document.getElementById('contactPhone').value.trim();
+      const relation = document.getElementById('contactRelation').value.trim();
+      showError('contactError', '');
+      if (!name || !phone) return showError('contactError', 'Enter a name and phone number.');
+      try {
+        await API.post('/api/users/me/contacts', { name, phone, relation: relation || undefined });
+        document.getElementById('contactName').value = '';
+        document.getElementById('contactPhone').value = '';
+        document.getElementById('contactRelation').value = '';
+        toast('Contact saved.');
+        await refreshContacts();
+      } catch (err) {
+        showError('contactError', fieldErrors(err));
+      }
+    }
+
+    async function deleteContact(id) {
+      try {
+        await API.del('/api/users/me/contacts/' + id);
+        toast('Contact removed.');
+        await refreshContacts();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    /* ------------------------------ profile ---------------------------- */
+
+    async function loadProfile() {
+      try {
+        const user = await API.get('/api/users/me');
+        state.me = user;
+        renderProfile(user);
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    function renderProfile(user) {
+      document.getElementById('profileAvatar').textContent = (user.name || '?').charAt(0).toUpperCase();
+      document.getElementById('profileName').textContent = user.name;
+      const meta = [];
+      meta.push(user.email);
+      if (user.rating !== null && user.rating !== undefined) meta.push('Rating ' + user.rating);
+      else meta.push('New member');
+      document.getElementById('profileMeta').textContent = meta.join(' · ');
+
+      const routes = user.savedRoutes || [];
+      document.getElementById('profileRoutes').textContent = routes.length
+        ? `${routes.length} saved · ${routes[0].from} ↔ ${routes[0].to}`
+        : 'None yet';
+      const vehicle = [user.vehicleModel, user.vehiclePlate].filter(Boolean).join(' · ');
+      document.getElementById('profileVehicle').textContent = vehicle || 'Not set';
+      document.getElementById('profileLanguage').textContent = user.language === 'ur' ? 'English / اردو' : 'English';
+    }
+
+    function openEditProfile() {
+      const u = state.me || {};
+      document.getElementById('editName').value = u.name || '';
+      document.getElementById('editDepartment').value = u.department || '';
+      document.getElementById('editPhone').value = u.phone || '';
+      document.getElementById('editVehicleModel').value = u.vehicleModel || '';
+      document.getElementById('editVehiclePlate').value = u.vehiclePlate || '';
+      document.getElementById('editLanguage').value = u.language || 'en';
+      showError('editProfileError', '');
+      document.getElementById('editProfileSheet').classList.remove('hidden');
+    }
+
+    function closeEditProfile() {
+      document.getElementById('editProfileSheet').classList.add('hidden');
+    }
+
+    async function saveProfile() {
+      const payload = {
+        name: document.getElementById('editName').value.trim(),
+        department: document.getElementById('editDepartment').value.trim(),
+        phone: document.getElementById('editPhone').value.trim(),
+        vehicleModel: document.getElementById('editVehicleModel').value.trim(),
+        vehiclePlate: document.getElementById('editVehiclePlate').value.trim(),
+        language: document.getElementById('editLanguage').value,
+      };
+      Object.keys(payload).forEach((k) => { if (payload[k] === '') delete payload[k]; });
+      showError('editProfileError', '');
+      try {
+        const user = await API.patch('/api/users/me', payload);
+        state.me = user;
+        renderProfile(user);
+        closeEditProfile();
+        toast('Profile updated.');
+      } catch (err) {
+        showError('editProfileError', fieldErrors(err));
+      }
+    }
+
+    /* ------------------------------ startup ---------------------------- */
+
+    async function bootstrap() {
+      try {
+        const data = await API.get('/api/auth/me');
+        if (data && data.user) {
+          state.me = data.user;
+          go('s02');
+          return;
+        }
+      } catch { /* fall through to login */ }
+      go('s01');
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
